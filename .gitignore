@@ -1,0 +1,22 @@
+# videos, models and working files stay out of this public repo
+work/
+videos/
+*.mov
+*.MOV
+*.mp4
+*.wav
+*.f32
+*.jpg
+*.png
+*.srt
+*.onnx
+*.task
+# secrets
+.env
+.env.*
+*.pem
+*.key
+# Python
+__pycache__/
+*.pyc
+.venv/
