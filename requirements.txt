@@ -4,3 +4,4 @@ mediapipe
 sherpa-onnx
 soundfile
 Pillow
+mido

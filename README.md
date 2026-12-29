@@ -20,6 +20,18 @@ No videos are stored here. The scripts read them from a `work` folder that Git i
 | `scripts/strips.py`, `scripts/check_sheet.py`, `scripts/short_sheet.py` | Make picture sheets for checking clips and finished pieces. |
 | `scripts/face.py`, `scripts/paths.py` | Shared helpers: finding faces, and where the files live. |
 
+## The Night Shift vlog
+
+`scripts/nightshift/` makes a widescreen vlog from upright phone clips, plus a promo reel. Set `NS_WORK` to a work folder holding `n/` (clips converted to upright 30 fps, named by number, such as `n/9872.mp4`) and `photo.jpg` (the closing picture).
+
+| Script | What it does |
+| --- | --- |
+| `edl.py` | The cut list. Layouts: one square clip on a soft background, zoomed to fill, or three clips side by side. |
+| `music.py $NS_WORK/mus` | Plays public-domain carols with a free sound font. Needs `fluidsynth` and `fluid-soundfont-gm`. |
+| `render.py 0 1 2` | Renders those pieces. |
+| `join.py intro.mov` | Joins everything, adds the music and channel intro, and writes `vlog.mp4`. |
+| `reel.py 0 1 2`, then `reel.py join` | Makes the upright promo reel, `reel.mp4`. |
+
 ## Setup
 
 Needs Python 3, ffmpeg and the Inter font.
