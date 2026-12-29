@@ -36,7 +36,7 @@ b37=dict(mu=None,gain=0,st="bold",S=[
 ]),
 xmas=dict(mu=None,gain=0,st="bold",S=[
  g("c_man",.1,1.95,1,t="",top="Christmas Day|with us four",say=[(.2,"It's a man!")]),
- g("c_man",5.3,2.2,1,t="",top="Christmas Day|with us four",say=[(.1,"That's a man"),(.8,"that doesn't talk back!")]),
+ g("c_man",5.3,2.2,1,t="",top="Christmas Day|with us four",say=[(.1,"That's a man"),(.62,"that doesn't talk back!")]),
  g("c_merry",0,3.4,1,y=1600,fs=156,t="First, Our House|robes and pajamas"),
  g("c_santa",.6,3.1,1,y=1600,fs=156,t="Santa Came|footprints and everything"),
  g("c_forky",.3,2.1,1,y=1600,fs=156,t="He Found Forky|went straight to him"),
@@ -48,12 +48,12 @@ xmas=dict(mu=None,gain=0,st="bold",S=[
  g("c_yay",.5,3.6,1,y=1600,fs=156,end=1,t="Merry Christmas|love, us four"),
 ]),
 proud=dict(mu=None,gain=0,st="serif",S=[
- g("s_cut",.3,2.8,1,t="To the *single mom*\\Nwho stayed up"),
- g("s_wrap",0,3.0,2.2,t="making Christmas\\Nhappen *on her own.*"),
- g("s_mess",.2,2.4,1,t="The mess nobody\\Nwill *ever* see."),
- g("s_bow",1.2,2.1,1,t="Every single *bow.*"),
- g("s_stock",.7,2.3,1,t="Every *little thing*\\Nin every stocking."),
- g("s_fork",.6,2.3,1,t="You thought of\\N*everything.*"),
+ g("s_cut",.3,2.8,1,db=-9,t="To the *single mom*\\Nwho stayed up"),
+ g("s_wrap",0,3.0,2.2,db=6,t="making Christmas\\Nhappen *on her own.*"),
+ g("s_mess",.2,2.4,1,db=6,t="The mess nobody\\Nwill *ever* see."),
+ g("s_bow",1.2,2.1,1,db=6,t="Every single *bow.*"),
+ g("s_stock",.7,2.3,1,db=6,t="Every *little thing*\\Nin every stocking."),
+ g("s_fork",.6,2.3,1,db=6,t="You thought of\\N*everything.*"),
  g("c_forky",.3,2.1,1,t="And they\\N*felt* it."),
  g("c_santa",3.5,2.9,1,t="I'm *proud* of you."),
  g("s_end",0,3.4,1,end=1,t="*Keep going.*"),
@@ -108,7 +108,7 @@ def join():
         L=s["n"]*1600
         # every clip keeps its own real sound, evened out so quiet rooms stay quiet and talking is clear
         x=np.frombuffer(subprocess.run(["ffmpeg","-v","error","-ss",str(s["a"]),"-t",str(L/48000),"-i",src(s["c"]),"-vn","-af","highpass=f=90","-ac","2","-ar","48000","-f","f32le","-"],capture_output=True,check=True).stdout,np.float32).reshape(-1,2)[:L].copy()
-        v=20*np.log10(np.sqrt((x**2).mean())+1e-6); x*=10**((np.clip((-17 if v>-36 else -33)-v,-12,24) if v>-62 else 10)/20)
+        v=20*np.log10(np.sqrt((x**2).mean())+1e-6); x*=10**((np.clip((-17 if v>-36 else -33)-v,-12,24) if v>-62 else 10)/20+s.get("db",0)/20)
         e=np.minimum(1,np.minimum(np.arange(len(x)),np.arange(len(x))[::-1])/1900)[:,None]; o[p:p+len(x)]+=np.tanh(x*e); print(i_,s["c"],round(v),flush=True)
         p+=L
     dk=np.ones(N,np.float32); fx=np.zeros((N,2),np.float32)
