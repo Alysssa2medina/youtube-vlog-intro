@@ -26,13 +26,9 @@ night=dict(mu=None,gain=5,st="serif",S=[
  g("9916",1.2,2.4,1,t="6:36 AM.\\N*Night shift* over."),
  g("9914",25,3.4,1.3,end=1,t="Send this to the mom\\Nwho *never clocks out.*"),
 ]),
-b37=dict(mu=None,gain=0,st="bold",S=[
- g("bd1",0,4.45,1,y=1560,t="37.\\NSingle Mom of 3|come celebrate with me"),
- g("bd2",0,3.05,1,y=1560,t="Still Tying My\\NOwn Balloons|single mom skills"),
- g("bd3",.7,2.4,1,y=1560,t="Still Dancing\\NThrough It|boxes on the floor and all"),
- g("bd4",0,2.2,1,y=1500,t="Still Got\\NMy People|and they can reach the ceiling"),
- g("bd5",.45,2.15,1,y=1560,t="Still Getting\\NMy Flowers|I'm holding them, aren't I?"),
- g("bd5",2.6,2.75,1,y=1560,end=1,t="Just Getting\\NStarted|37 looks good from here"),
+b37=dict(mu=None,gain=0,st="serif",S=[   # one line, two moments
+ g("bd6",.55,2.75,1,y=1500,fs=112,t="37. Single mom of 3."),
+ g("bd5",1.95,3.2,1,y=1500,fs=112,end=1,t="37. Single mom of 3.\\N*Just getting started.*"),
 ]),
 pep=dict(mu=None,gain=0,st="bold",S=[
  g("pep",0,16.2,1,t="",top="Pep Talk|for the tired mom",say=[(.15,"You're a mom"),(.75,"and you're tired this week."),(1.95,"You're not lazy."),(2.85,"You just worked the"),(3.8,"Christmas night shift."),(4.95,"I don't know if you"),(5.4,"did the same, but"),(6.15,"I spent SIX HOURS"),(7.65,"wrapping these kids' gifts"),(9.35,"and I haven't had"),(10.1,"a full-time job"),(10.95,"in a few years."),(11.95,"So yeah, I'm exhausted."),(13.75,"Send this to a mom"),(14.85,"who can use a nap too.")]),
@@ -68,7 +64,10 @@ def seg(i):
         for k,x in enumerate(rows): ln(x,y-200+k*172,r"\fnRBold\fsp"+("-3" if s.get("fs") else "-8")+r"\fs"+str(s.get("fs",204)))
         if sub: ln(sub,y-200+len(rows)*172-(55 if len(rows)>1 else 80),r"\fnRThin\fs78\fsp0")
     else:
-        for k,x in enumerate(rows): ln(re.sub(r"\*(.+?)\*",r"{\\fnRSerifIt}\1{\\fnRSerif}",x),y+k*122-61,r"\fnRSerif\fs146\fsp-4")
+        z=s.get("fs",146); old=S[i-1]["t"].split("\\N") if i else []
+        for k,x in enumerate(rows):
+            keep=fx; fx="" if k<len(old) and old[k]==x else fx   # a line already on screen stays put
+            ln(re.sub(r"\*(.+?)\*",r"{\\fnRSerifIt}\1{\\fnRSerif}",x),y+round((k*122-61)*z/146),r"\fnRSerif\fs"+str(z)+r"\fsp-"+("4" if z>120 else "2")); fx=keep
     open(ap,"w",encoding="utf8").write(HEAD+"\n".join(L)+"\n")
     f=f"setpts=(PTS-STARTPTS)/{s['sp']},fps=30,scale=1080:1920:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop_duration=1"+(",eq=brightness=-0.05" if s.get("end") else "")+f",ass={ap}:fontsdir={FONTS}"+(f",fade=t=out:st={d-0.6}:d=0.6" if s.get("end") else "")+",format=yuv420p"
     subprocess.run(["ffmpeg","-v","error","-threads","2","-ss",str(s["a"]),"-t",f"{d*s['sp']+.2:.3f}","-i",src(s["c"]),"-vf",f,"-an","-frames:v",str(n),"-c:v","libx264","-preset","fast","-crf","17","-maxrate","16M","-bufsize","32M","-pix_fmt","yuv420p","-profile:v","high","-g","30","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-video_track_timescale","30000","-y",f"{O}{i:02d}.mp4"],check=True); print(R,i,s["c"],flush=True)
