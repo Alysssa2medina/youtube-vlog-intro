@@ -32,6 +32,8 @@ No videos are stored here. The scripts read them from a `work` folder that Git i
 | `join.py intro.mov` | Joins everything, adds the music and channel intro, and writes `vlog.mp4`. |
 | `reel.py 0 1 2`, then `reel.py join` | Makes the upright promo reel, `reel.mp4`. |
 
+The lettering uses the same four fonts as the short reels (folder `$NS_WORK/inst`, or set `FONTS`). `NATURAL=1` in front of a join leaves out the carols and keeps only the real sound.
+
 ## Setup
 
 Needs Python 3, ffmpeg and the Inter font.

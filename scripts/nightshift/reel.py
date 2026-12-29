@@ -1,10 +1,10 @@
 # promo reel (1080x1920). python3 reel.py N N ... | python3 reel.py join
 import sys,os,subprocess,re,wave,numpy as np
-sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from render import B,src,tc
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__))); from render import B,src,tc,put,FONTS,BOLD,THIN,SERIF
 O=B+"reel/"; os.makedirs(O,exist_ok=True)
 def g(c,a,b,sp=1,**k): return dict(c=c,a=a,b=b,sp=sp,n=round((b-a)/sp*30),**k)
 S=[
-g("9877",4.55,8.75,mu="deck",top="Christmas, 3:32 AM",say=[(4.6,"I have two"),(5.4,"that are sleeping,"),(6.6,"and one that's a"),(7.4,"REALLY GOOD ACTOR.")]),
+g("9877",4.55,8.75,mu="deck",top="3:32 AM|Christmas, still wrapping",say=[(4.6,"I have two"),(5.4,"that are sleeping,"),(6.6,"and one that's a"),(7.4,"REALLY GOOD ACTOR.")]),
 g("9879",3.85,7.6,loud=1,say=[(3.9,"Nothing is louder than"),(5.0,"wrapping after midnight.")]),
 g("9878",7,11,2.6,br=1,loud=1),
 g("9884",19,23.5,2.6,mu="jingle",top="Noah's pile"),
@@ -14,11 +14,11 @@ g("9890",.3,3.6,1.8,top="Damien's pile"),
 g("9898",10.5,15,2.6,top="Avah's pile"),
 g("9899",24,29,2.8),
 g("9900",5.8,7.9,duck=1,say=[(6.0,"Dang it, CHANEL!")]),
-g("9911",5,10,2.3,mu="silent",top="6:24 AM. One last job..."),
+g("9911",5,10,2.3,mu="silent",top="6:24 AM|one last job"),
 g("9914",.8,3.4,1.2,top="Santa was here"),
-g("9914",8,14,1.45,nar="They'll tear through this\\Nin four minutes."),
-g("9914",19,24.4,1.45,nar="They'll never know what time\\NI went to bed."),
-g("9904",3.5,11.5,2,end=1,nar="Full vlog on YouTube:\\NLife with us Four"),
+g("9914",8,14,1.45,nar="They'll tear through this\\Nin *four minutes.*"),
+g("9914",19,24.4,1.45,nar="They'll never know what\\Ntime I *went to bed.*"),
+g("9904",3.5,11.5,2,end=1,nar="Full vlog on *YouTube:*\\NLife with us Four"),
 ]
 HEAD="""[Script Info]
 ScriptType: v4.00+
@@ -28,19 +28,20 @@ WrapStyle: 0
 ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: Sub,Inter ExtraBold,80,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,7,2,2,90,120,480,1
-Style: Nar,Inter ExtraBold,66,&H00C8F0FF,&H00FFFFFF,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,7,2,2,70,110,480,1
-Style: Top,Inter ExtraBold,62,&H00FFFFFF,&H00FFFFFF,&H002A1ED0,&H002A1ED0,-1,0,0,0,100,100,0,0,3,20,0,8,90,90,235,1
+Style: T,RBold,60,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,40,40,0,1
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 """
 def seg(i):
-    s=S[i]; n=s["n"]; d=n/30; L=[]; e=lambda a,b,st,t:L.append(f"Dialogue: 0,{tc(a)},{tc(b)},{st},,0,0,0,,{t}"); u=s.get("say",[])
-    for k,(t,x) in enumerate(u): e(max(0,(t-s["a"])/s["sp"]-.04),(u[k+1][0]-s["a"])/s["sp"]-.04 if k+1<len(u) else d,"Sub",r"{\fscx88\fscy88\t(0,90,\fscx100\fscy100)}"+x)
-    if "top" in s: e(0,d,"Top",s["top"])
-    if "nar" in s: e(.1,d,"Nar",r"{\fad(200,0)}"+s["nar"])
+    s=S[i]; n=s["n"]; d=n/30; L=[]; u=s.get("say",[])
+    for k,(t,x) in enumerate(u): put(L,max(0,(t-s["a"])/s["sp"]-.04),(u[k+1][0]-s["a"])/s["sp"]-.04 if k+1<len(u) else d,540,1420,5,BOLD+r"\fs"+("112" if len(x)<20 else "100"),x,r"\fscx88\fscy88\t(0,90,\fscx100\fscy100)")
+    if "top" in s:
+        m,_,th=s["top"].partition("|"); put(L,0,d,540,300,5,r"\fnRBold\fsp-7\fs"+("190" if len(m)<12 else "160"),m)
+        if th: put(L,0,d,540,425,5,THIN+r"\fs78",th)
+    if "nar" in s:
+        for k,x in enumerate(s["nar"].split("\\N")): put(L,.1,d,540,1370+k*122,5,r"\fnRSerif\fsp-4\fs"+("112" if len(x)>24 else "128"),x,r"\fad(200,0)")
     ap=f"{O}{i:02d}.ass"; open(ap,"w",encoding="utf8").write(HEAD+"\n".join(L)+"\n")
-    f=f"setpts=(PTS-STARTPTS)/{s['sp']},fps=30"+(",eq=brightness=0.06:gamma=1.45:saturation=1.1" if s.get("br") else "")+f",scale=1080:1920:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop_duration=1,ass={ap},format=yuv420p"
+    f=f"setpts=(PTS-STARTPTS)/{s['sp']},fps=30"+(",eq=brightness=0.06:gamma=1.45:saturation=1.1" if s.get("br") else "")+f",scale=1080:1920:flags=lanczos,setsar=1,tpad=stop_mode=clone:stop_duration=1,ass={ap}:fontsdir={FONTS},format=yuv420p"
     subprocess.run(["ffmpeg","-v","error","-threads","2","-ss",str(s["a"]),"-t",str(d*s["sp"]+.3),"-i",src(s["c"]),"-vf",f,"-an","-frames:v",str(n),"-c:v","libx264","-preset","fast","-crf","17","-maxrate","16M","-bufsize","32M","-pix_fmt","yuv420p","-profile:v","high","-g","30","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-video_track_timescale","30000","-y",f"{O}{i:02d}.mp4"],check=True)
     N=n*1600; a=np.zeros((N,2),np.float32)
     raw=subprocess.run(["ffmpeg","-v","error","-ss",str(s["a"]),"-t",str(d+.1),"-i",src(s["c"]),"-vn","-af","highpass=f=110"+(",afftdn=nr=10:nf=-45" if u else ""),"-ac","2","-ar","48000","-f","f32le","-"],capture_output=True).stdout

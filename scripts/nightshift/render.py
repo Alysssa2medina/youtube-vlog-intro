@@ -12,24 +12,27 @@ WrapStyle: 0
 ScaledBorderAndShadow: yes
 [V4+ Styles]
 Format: Name,Fontname,Fontsize,PrimaryColour,SecondaryColour,OutlineColour,BackColour,Bold,Italic,Underline,StrikeOut,ScaleX,ScaleY,Spacing,Angle,BorderStyle,Outline,Shadow,Alignment,MarginL,MarginR,MarginV,Encoding
-Style: Sub,Inter,56,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,4,1.5,2,200,200,60,1
-Style: Nar,Inter,60,&H00C8F0FF,&H00FFFFFF,&H00101010,&H80000000,-1,-1,0,0,100,100,0,0,1,4,2,2,160,160,60,1
-Style: Tag,Inter,48,&H00FFFFFF,&H00FFFFFF,&H002A1ED0,&H002A1ED0,-1,0,0,0,100,100,0,0,3,16,0,7,70,80,70,1
-Style: Big,Inter ExtraBold,170,&H00FFFFFF,&H00FFFFFF,&H002A1ED0,&H80000000,-1,0,0,0,100,100,2,0,1,6,4,5,60,60,0,1
-Style: Med,Inter,58,&H00FFFFFF,&H00FFFFFF,&H00101010,&H80000000,-1,0,0,0,100,100,0,0,1,4,2,5,60,60,0,1
+Style: T,RBold,60,&H00FFFFFF,&H00FFFFFF,&H00000000,&H00000000,0,0,0,0,100,100,0,0,1,0,0,5,60,60,0,1
 [Events]
 Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
 """
+FONTS=os.environ.get("FONTS",B+"inst")   # RBold, RThin, RSerif, RSerifIt (see README)
+def put(L,a,b,x,y,an,tag,text,fx=""):   # soft shadow underneath, clean white letters on top. *word* = italic serif
+    text=re.sub(r"\*(.+?)\*",r"{\\fnRSerifIt}\1{\\fnRSerif}",text)
+    for k,(o,s) in enumerate(((4,r"\1c&H000000&\3c&H000000&\bord5\blur13\1a&H40&\3a&H40&"),(0,""))): L.append(f"Dialogue: {k},{tc(a)},{tc(b)},T,,0,0,0,,{{\\an{an}\\pos({x},{y+o}){fx}{tag}{s}}}{text}")
+BOLD=r"\fnRBold\fsp-1"; THIN=r"\fnRThin\fsp0"; SERIF=r"\fnRSerif\fsp-2"
 def ass(i,s,d):
-    L=[]; e=lambda a,b,st,t:L.append(f"Dialogue: 0,{tc(a)},{tc(b)},{st},,0,0,0,,{t}"); u=s.get("say",[])
+    L=[]; u=s.get("say",[])
     for k,(t,x) in enumerate(u):
         a=max(0,(t-s["a"])/s["sp"]-.05); n=(u[k+1][0]-s["a"])/s["sp"]-.05 if k+1<len(u) else d
-        e(a,min(n,d,a+max(1.6,.075*len(x)+.8)),"Sub",x)
-    if "nar" in s: e(.2,d-.05,"Nar",r"{\fad(250,150)}"+s["nar"])
-    if "nar2" in s: e(1.1,d,"Nar",r"{\fad(200,0)}"+s["nar2"])
-    if "tag" in s: e(.15,min(d-.05,4),"Tag",r"{\fad(200,200)}"+s["tag"])
-    if "big" in s: e(.2,d,"Big",r"{\fad(300,0)\pos(960,470)}"+s["big"][0]); e(.7,d,"Med",r"{\fad(300,0)\pos(960,610)}"+s["big"][1])
-    if s["k"]=="E": e(.2,d,"Big",r"{\fad(400,0)\fs120\pos(960,470)}Thanks for watching!"); e(.7,d,"Med",r"{\fad(400,0)\pos(960,600)}Like, comment and subscribe  •  @dailylifewithus4")
+        put(L,a,min(n,d,a+max(1.6,.075*len(x)+.8)),960,1015,2,BOLD+r"\fs84",x)
+    if "nar" in s: put(L,.2,d-.05,960,1020,2,SERIF+r"\fs104",s["nar"],r"\fad(250,150)")
+    if "nar2" in s: put(L,1.1,d,960,1020,2,SERIF+r"\fs104",s["nar2"],r"\fad(200,0)")
+    if "tag" in s:
+        m,_,th=s["tag"].partition("|"); z=min(d-.05,4); put(L,.15,z,64,40,7,BOLD+r"\fs128",m,r"\fad(200,200)")
+        if th: put(L,.3,z,72,152,7,THIN+r"\fs66",th,r"\fad(200,200)")
+    big=s.get("big") or (("Thanks for Watching","like, comment & subscribe   @dailylifewithus4") if s["k"]=="E" else None)
+    if big: put(L,.2,d,960,480,5,r"\fnRBold\fsp-9\fs"+("190" if s["k"]=="E" else "260"),big[0],r"\fad(300,0)"); put(L,.7,d,960,630,5,THIN+r"\fs80",big[1],r"\fad(300,0)")
     p=f"{O}{i:03d}.ass"; open(p,"w",encoding="utf8").write(HEAD+"\n".join(L)+"\n"); return p
 def seg(i):
     s=SEG[i]; n=s["n"]; d=n/30; ap=ass(i,s,d); out=f"{O}{i:03d}.mp4"; sig=repr(s); sp=out[:-3]+"sig"
@@ -47,7 +50,7 @@ def seg(i):
         else:
             g=[f"[{j}]{pre},"+("crop=iw*0.8:iw*0.8*1.7088:iw*0.0:ih-oh" if s.get("low")==j else "crop=iw:iw*1.7088:0:(ih-oh)/2")+f",scale=632:1080,setsar=1[t{j}]" for j in range(3)]
             f=";".join(g)+";[t0]pad=644:1080:0:0:white[p0];[t1]pad=644:1080:0:0:white[p1];[p0][p1][t2]hstack=3"
-    f+=f",setsar=1,tpad=stop_mode=clone:stop_duration=1,ass={ap}"
+    f+=f",setsar=1,tpad=stop_mode=clone:stop_duration=1,ass={ap}:fontsdir={FONTS}"
     if s["k"]=="E": f+=f",fade=t=out:st={d-1}:d=1"
     if s["k"]=="P": f+=",fade=t=in:st=0:d=0.5"
     subprocess.run(["ffmpeg","-v","error","-threads","2",*ins,"-filter_complex",f+",format=yuv420p[o]","-map","[o]","-an","-frames:v",str(n),"-c:v","libx264","-preset","veryfast","-crf","19","-maxrate","14M","-bufsize","28M","-pix_fmt","yuv420p","-profile:v","high","-g","60","-colorspace","bt709","-color_primaries","bt709","-color_trc","bt709","-video_track_timescale","30000","-y",out],check=True)
