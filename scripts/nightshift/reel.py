@@ -50,6 +50,7 @@ def seg(i):
     a*=10**(np.clip(T-I,-18,25 if u else 14)/20) if I>-68 else 0
     a=np.tanh(a*1.1)/1.1; k=1440; w=np.linspace(0,1,k,dtype=np.float32)[:,None]; a[:k]*=w; a[-k:]*=w[::-1]; a.astype(np.float32).tofile(f"{O}{i:02d}.f32"); print(i,s["c"],round(d,2),I,flush=True)
 def join():
+    NAT=os.environ.get("NATURAL")=="1"; OUT=B+("reel_natural.mp4" if NAT else "reel.mp4")   # NATURAL=1: only the real sound
     import types; sys.argv=["x",""]; LV=dict(silent=6.5,deck=1,jingle=2.5)
     a=np.vstack([np.fromfile(f"{O}{i:02d}.f32",np.float32).reshape(-1,2) for i in range(len(S))]); n=len(a); gn=np.zeros(n,np.float32); ch=[]; p=0
     for s in S:
@@ -60,10 +61,17 @@ def join():
         w=wave.open(f"{B}mus/{m}.wav"); t=np.frombuffer(w.readframes(w.getnframes()),np.int16).reshape(-1,2).astype(np.float32)/32768; L=min(y-x+14400,n-x); t=np.tile(t,(L//len(t)+1,1))[:L]*10**(LV[m]/20)
         t[:2400]*=np.linspace(0,1,2400)[:,None]; t[-14400:]*=np.linspace(1,0,14400)[:,None]; out[x:x+L]+=t
     k=6000; c=np.cumsum(np.pad(gn,(k,k),mode="edge"),dtype=np.float64); gn=((c[2*k:]-c[:-2*k])/(2*k))[:n].astype(np.float32)
-    a+=out*gn[:,None]; a[-24000:]*=np.linspace(1,0,24000,dtype=np.float32)[:,None]; a.astype(np.float32).tofile(O+"a.f32")
+    if NAT:
+        p=0
+        for s in S:
+            m=s["n"]*1600
+            if not s.get("say") and not s.get("loud"): a[p:p+m]=np.tanh(a[p:p+m]*10**(5/20))
+            p+=m
+    else: a+=out*gn[:,None]
+    a[-24000:]*=np.linspace(1,0,24000,dtype=np.float32)[:,None]; a.astype(np.float32).tofile(OUT+".f32")
     open(O+"l.txt","w").write("".join(f"file '{O}{i:02d}.mp4'\n" for i in range(len(S))))
-    subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",O+"l.txt","-f","f32le","-ar","48000","-ac","2","-i",O+"a.f32","-map","0:v","-map","1:a","-c:v","copy","-af","volume=2dB,alimiter=limit=0.68:level=0:attack=2:release=60","-c:a","aac","-b:a","192k","-movflags","+faststart",B+"reel.mp4"],check=True)
-    print(subprocess.run(["ffprobe","-v","error","-show_entries","stream=codec_name,nb_frames,duration:format=size","-of","csv=p=0",B+"reel.mp4"],capture_output=True,text=True).stdout,"expect",sum(s["n"] for s in S))
+    subprocess.run(["ffmpeg","-v","error","-y","-f","concat","-safe","0","-i",O+"l.txt","-f","f32le","-ar","48000","-ac","2","-i",OUT+".f32","-map","0:v","-map","1:a","-c:v","copy","-af","volume=2dB,alimiter=limit=0.68:level=0:attack=2:release=60","-c:a","aac","-b:a","192k","-movflags","+faststart",OUT],check=True)
+    print(subprocess.run(["ffprobe","-v","error","-show_entries","stream=codec_name,nb_frames,duration:format=size","-of","csv=p=0",OUT],capture_output=True,text=True).stdout,"expect",sum(s["n"] for s in S))
 if __name__=="__main__":
     if sys.argv[1]=="join": join()
     else: [seg(int(i)) for i in sys.argv[1:]]
