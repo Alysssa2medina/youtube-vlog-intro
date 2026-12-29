@@ -48,7 +48,7 @@ def seg(i):
         L.append(f"Dialogue: 1,0:00:00.00,0:01:00.00,T,,0,0,0,,{{\\pos(540,{yy}){fx}{tag}}}{x}")
     rows=big.split("\\N")
     if REELS[R]["st"]=="bold":
-        for k,x in enumerate(rows): ln(x,y-200+k*172,r"\fnRBold\fsp-8\fs"+str(s.get("fs",204)))
+        for k,x in enumerate(rows): ln(x,y-200+k*172,r"\fnRBold\fsp"+("-3" if s.get("fs") else "-8")+r"\fs"+str(s.get("fs",204)))
         ln(sub,y-200+len(rows)*172-(55 if len(rows)>1 else 80),r"\fnRThin\fs78\fsp0")
     else:
         for k,x in enumerate(rows): ln(re.sub(r"\*(.+?)\*",r"{\\fnRSerifIt}\1{\\fnRSerif}",x),y+k*122-61,r"\fnRSerif\fs146\fsp-4")
