@@ -6,14 +6,15 @@ def g(c,a,d,sp=1,**k): return dict(c=c,a=a,n=round(d*30),sp=sp,**k)   # clip, st
 # st: "bold" = big slanted title, "|" then a thin line under it.  "serif" = magazine style, *word* = italic
 REELS=dict(
 recap=dict(mu=None,gain=0,st="bold",S=[
- g("A36",0,3,1,y=1500,t="What 2026\\NTaught Me|as a single mom of three"),
- g("sofi",.05,3.1,1,y=1590,t="Go to the\\NConcert|the laundry can wait"),
- g("stage",0,1.7,1,y=1590,t="Go to the\\NConcert|the laundry can wait"),
- g("box",.3,2,1,y=1560,t="Do the\\NExtra Thing|boxes, bows & elf faces"),
- g("9889",.4,2,1,y=1430,t="Tired? Show\\NUp Anyway|4:13 AM, still wrapping"),
- g("9914",15.5,2,2.2,y=1430,t="You Are\\Nthe Magic|wrapping, bows & no sleep"),
- g("game",.1,2.4,1,y=1500,t="One More\\NGame|family, red cups & loud laughs"),
- g("B37",.05,2.9,1,y=1690,fs=128,t="Just Getting Started|37, three kids & big plans"),
+ g("A36",0,3,1,y=1500,t="Dear 2026,\\NThank You|love, a single mom of three"),
+ g("kiss",0,1.2,.6,y=1620,t="For the Night\\NI Was Just Me|no snacks, no homework, no bedtime"),
+ g("lights",0,2.05,1,y=1620,t="For the Night\\NI Was Just Me|no snacks, no homework, no bedtime"),
+ g("fire",0,1.9,1,y=1620,t="For the Night\\NI Was Just Me|no snacks, no homework, no bedtime"),
+ g("box",.3,2,1,y=1560,t="For Every\\NSilly Elf Face|I'd make them all over again"),
+ g("9889",.4,2,1,y=1430,t="For the 4 AMs\\NI Got Through|nobody clapped, I did it anyway"),
+ g("9914",15.5,2,2.2,y=1430,t="For the Magic\\NWe Made|and the mess that came with it"),
+ g("game",.1,2.4,1,y=1500,t="For One More\\NRound|and a very loud living room"),
+ g("B37",.05,2.9,1,y=1690,fs=128,t="2027, I'm Ready|37 and nowhere near done"),
 ]),
 night=dict(mu=None,gain=5,st="serif",S=[
  g("9872",0,5.5,1,t="Nobody saw me at\\N*3:29* in the *morning.*"),
