@@ -59,3 +59,7 @@ work/
 3. Render every piece: `python3 scripts/render.py $(seq 0 98)`, using your own last number.
 4. Run `python3 scripts/join.py`, then `python3 scripts/intro.py`.
 5. Watch the whole thing before posting.
+
+## Short reels with words on screen
+
+`scripts/reels/reels.py` holds the shot lists for the 2026 recap and the 3:29 AM reel. Set `REEL_WORK` to a folder with the clips in `n/` and the music as `.wav` files. Then run `python3 scripts/reels/reels.py recap`, and `python3 scripts/reels/reels.py recap join`. `scripts/reels/pop.py` makes the recap music.
